@@ -1,0 +1,63 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.SemRels/semrel-mcp",
+  "title": "semrel",
+  "description": "Semantic releases with semrel: plugin registry, CLI, .semrel.yaml and CI pipeline generation.",
+  "repository": {
+    "url": "https://github.com/SemRels/semrel-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://semrel.io",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/semrels/semrel-mcp:0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "-v",
+          "value": "{workspace}:{workspace}",
+          "description": "Mount the repository so the CLI tools can read it",
+          "variables": {
+            "workspace": {
+              "description": "Absolute path of the repository to work on",
+              "isRequired": true,
+              "format": "filepath"
+            }
+          }
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "SEMREL_REGISTRY_URL",
+          "description": "Base URL of the semrel plugin registry (default https://registry.semrel.io)",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "SEMREL_BIN",
+          "description": "Path to the semrel binary wrapped by the CLI tools (default: semrel on PATH; /semrel in the container image)",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "SEMREL_MCP_ALLOW_RELEASE",
+          "description": "Set to true to expose the destructive semrel_release tool",
+          "isRequired": false,
+          "format": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "SEMREL_MCP_TIMEOUT",
+          "description": "Default timeout for semrel CLI invocations (Go duration, default 2m)",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
