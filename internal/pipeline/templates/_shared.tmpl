@@ -34,10 +34,3 @@ rm -rf "$tmp"
 [% end -%]
 [% end -%]
 
-[%- define "is-release-merge" -%]
-# A release PR/MR merge is a commit titled "[% .ReleaseCommit %]..." or a merge of a [% .PRBranchPrefix %]* branch.
-case "$(git log -1 --format=%B)" in
-  "[% .ReleaseCommit %]"*|*"[% .PRBranchPrefix %]"*) is_release=true ;;
-  *) is_release=false ;;
-esac
-[% end -%]

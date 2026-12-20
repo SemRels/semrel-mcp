@@ -18,5 +18,20 @@ with `oauth2:$SEMREL_TOKEN`.
   `git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME`.
 - `semrel release --gitlab-dotenv semrel.env` + `artifacts:reports:dotenv`
   exposes the release metadata to downstream jobs.
-- GitLab checks out a detached HEAD; `git checkout -B $CI_COMMIT_BRANCH`
+- GitLab checks out a detached HEAD. `git checkout -B "$CI_COMMIT_BRANCH" "$CI_COMMIT_SHA"`
   gives semrel a branch to release from.
+
+## Release-MR mode
+
+Enable `release_pr: { enabled: true }` and list `@semrel/provider-gitlab` as a plugin.
+On every push to the default branch, run both commands in this order:
+
+1. `semrel release --gitlab-dotenv release.env`. This releases only a merged release MR and otherwise exits 0.
+2. `semrel release-pr --gitlab-dotenv release-pr.env`. This creates, updates or closes the rolling MR.
+
+Publish both files via `artifacts:reports:dotenv`.
+
+- `GIT_DEPTH: 0`, a git identity, and `git checkout -B "$CI_COMMIT_BRANCH" "$CI_COMMIT_SHA"` are required.
+- `GITLAB_TOKEN` must be a project or group access token with `api` and
+  `write_repository`. `CI_JOB_TOKEN` can neither push branches nor manage merge requests.
+- `release_pr` cannot be combined with `workspace:` yet.

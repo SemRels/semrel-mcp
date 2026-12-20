@@ -539,8 +539,16 @@ func TestAuthoringTools(t *testing.T) {
 		t.Errorf("registry availability not applied: %+v", cfg.Plugins)
 	}
 	f.call(t, "semrel_config_generate", map[string]any{"dir": f.dir, "check_registry": false, "mode": "release-pr", "platform": "gitlab-ci"}, &cfg)
-	if !strings.Contains(cfg.Content, "release_pr:") || !strings.Contains(cfg.Content, "@semrel/condition-gitlab-ci") {
+	if !strings.Contains(cfg.Content, "release_pr:\n  enabled: true") || !strings.Contains(cfg.Content, "@semrel/condition-gitlab-ci") ||
+		!strings.Contains(cfg.Content, "  provider:\n    uses: \"@semrel/provider-gitlab\"") {
 		t.Errorf("release-pr config:\n%s", cfg.Content)
+	}
+	f.call(t, "semrel_config_generate", map[string]any{"dir": f.dir, "check_registry": false, "release_pr": true, "platform": "github-actions"}, &cfg)
+	if cfg.Mode != "release-pr" || !strings.Contains(cfg.Content, "uses: \"@semrel/provider-github\"") || strings.Contains(cfg.Content, "provider-git\"") {
+		t.Errorf("release_pr=true config:\n%s", cfg.Content)
+	}
+	if msg := f.callErr(t, "semrel_config_generate", map[string]any{"dir": f.dir, "check_registry": false, "release_pr": true, "platform": "gitea-actions"}); !strings.Contains(msg, "provider-github") {
+		t.Errorf("gitea release_pr error = %s", msg)
 	}
 	writeFiles(t, f.dir, map[string]string{".semrel.yaml": "workspace:\n  packages: []\n"})
 	f.call(t, "semrel_config_generate", map[string]any{"dir": f.dir}, &cfg)
@@ -570,8 +578,12 @@ func TestAuthoringTools(t *testing.T) {
 		{"platform": "jenkins"},
 		{"mode": "yolo"},
 		{"branches": []string{"main; rm -rf /"}},
+		{"platform": "bitbucket-pipelines", "mode": "release-pr"},
+		{"platform": "github-actions", "mode": "release-pr", "monorepo": true},
 	} {
-		f.callErr(t, "generate_ci_pipeline", args)
+		if msg := f.callErr(t, "generate_ci_pipeline", args); args["mode"] == "release-pr" && !strings.Contains(msg, "release-pr") {
+			t.Errorf("unclear release-pr error: %s", msg)
+		}
 	}
 	if msg := f.callErr(t, "detect_environment", map[string]any{"dir": ""}); !strings.Contains(msg, "dir is required") {
 		t.Errorf("detect error = %s", msg)
@@ -622,7 +634,11 @@ func TestResources(t *testing.T) {
 	}
 	for _, platform := range []string{"github-actions", "gitlab-ci", "gitea-actions", "bitbucket-pipelines", "circleci", "generic"} {
 		doc := read("semrel://docs/ci/" + platform)
-		if doc.MIMEType != "text/markdown" || !strings.Contains(doc.Text, "## Example: mode `release`") || !strings.Contains(doc.Text, "## Example: mode `release-pr`") {
+		releasePR := "## Example: mode `release-pr`"
+		if platform == "gitea-actions" || platform == "bitbucket-pipelines" {
+			releasePR = "## Mode `release-pr`\n\nNot available"
+		}
+		if doc.MIMEType != "text/markdown" || !strings.Contains(doc.Text, "## Example: mode `release`") || !strings.Contains(doc.Text, releasePR) {
 			t.Errorf("doc %s incomplete", platform)
 		}
 	}

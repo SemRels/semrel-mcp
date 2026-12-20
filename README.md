@@ -139,7 +139,7 @@ Every flag overrides its environment variable.
 | `semrel_plugin_list` | Plugins configured in `.semrel.yaml`, pinned in `.semrel.lock` and installed locally |
 | `semrel_plugin_install` | Install a plugin from the registry and pin it in `.semrel.lock` |
 | `detect_environment` | Detect CI platforms, git forge, default branch, ecosystems and an existing semrel config |
-| `semrel_config_generate` | Draft a `.semrel.yaml`: condition plugin, changelog, updaters/publishers for detected ecosystems, provider |
+| `semrel_config_generate` | Draft a `.semrel.yaml`: condition plugin, changelog, updaters/publishers for detected ecosystems, provider; `release_pr: true` adds a `release_pr:` block |
 | `generate_ci_pipeline` | Generate pipeline files for `github-actions`, `gitlab-ci`, `gitea-actions`, `bitbucket-pipelines`, `circleci` or `generic` in `release` or `release-pr` mode |
 
 The CLI tools take a `dir` argument, which must be an existing directory. Each call uses
@@ -155,7 +155,16 @@ Generated pipelines follow semrel best practices:
 - serialize releases with concurrency control,
 - run a dry run on pull requests and the real release on the default branch.
 
-`release-pr` mode keeps a rolling release pull/merge request up to date with `semrel release-pr`, and releases once it is merged.
+`release-pr` mode (requires a semrel version with `semrel release-pr`, see
+[SemRels/semrel#415](https://github.com/SemRels/semrel/pull/415)) runs `semrel release` and then
+`semrel release-pr` on every push to the default branch. `semrel release` only releases when the
+merged release PR/MR lands and otherwise exits 0; `semrel release-pr` keeps the rolling release PR/MR
+up to date. Downstream jobs gate on the `released` output.
+
+Release-PR mode works only on GitHub and GitLab, because only `@semrel/provider-github` and
+`@semrel/provider-gitlab` implement release PRs/MRs. Gitea and Bitbucket return an error. CircleCI and
+`generic` need `forge` set to `github` or `gitlab`, or detected from `dir`. Release-PR mode cannot be
+combined with `workspace:` (monorepo), because semrel rejects that combination.
 
 ## Resources
 

@@ -42,11 +42,9 @@ const (
 	CheckoutAction = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
 	// AlpineImage is the pinned base image for container-based CI systems.
 	AlpineImage = "alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2"
-	// ReleasePRBranchPrefix is the head branch prefix of release PRs opened
-	// by `semrel release-pr`; merges from it trigger the real release.
-	ReleasePRBranchPrefix = "semrel/release-"
-	// ReleaseCommitPrefix is the commit/PR title prefix of release PRs.
-	ReleaseCommitPrefix = "chore(release)"
+	// releasePRSemrelNote names the first semrel release expected to ship
+	// `semrel release-pr` (SemRels/semrel#415).
+	releasePRSemrelNote = "the first semrel release that includes `semrel release-pr` (SemRels/semrel#415)"
 )
 
 // Options configure the generated pipeline.
@@ -59,6 +57,10 @@ type Options struct {
 	Monorepo      bool
 	SemrelVersion string
 	ConfigPath    string
+	// Forge is the git host (github, gitlab, ...). It is implied by
+	// forge-specific platforms and required for release-pr mode on
+	// circleci and generic.
+	Forge string
 }
 
 // File is a generated file.
@@ -73,11 +75,13 @@ type File struct {
 type Result struct {
 	Platform        string   `json:"platform"`
 	Mode            string   `json:"mode"`
+	Forge           string   `json:"forge,omitempty"`
 	Files           []File   `json:"files"`
 	ConditionPlugin string   `json:"condition_plugin,omitempty" jsonschema:"condition plugin that must be configured in .semrel.yaml"`
 	ConfigSnippet   string   `json:"config_snippet" jsonschema:".semrel.yaml snippet matching this pipeline"`
 	RequiredSecrets []string `json:"required_secrets"`
 	Notes           []string `json:"notes"`
+	Warnings        []string `json:"warnings,omitempty"`
 }
 
 var (
@@ -107,8 +111,8 @@ type data struct {
 	ReleaseCmd       string
 	DryRunCmd        string
 	ConfigFlag       string
-	PRBranchPrefix   string
-	ReleaseCommit    string
+	ReleasePRCmd     string
+	Provider         string
 	BranchRegex      string
 	PRTargetRules    []string
 	ReleaseRules     []string
@@ -160,14 +164,34 @@ func Generate(opts Options) (*Result, error) {
 		return nil, fmt.Errorf("invalid config path %q", opts.ConfigPath)
 	}
 
+	if f := configgen.PlatformForge(opts.Platform); f != "" {
+		if opts.Mode == ModeReleasePR && opts.Forge != "" && opts.Forge != project.ForgeUnknown && opts.Forge != f {
+			return nil, fmt.Errorf("platform %s runs on %s, but forge %q was given", opts.Platform, f, opts.Forge)
+		}
+		opts.Forge = f
+	}
+	var provider string
+	if opts.Mode == ModeReleasePR {
+		if opts.Monorepo {
+			return nil, fmt.Errorf("release-pr mode cannot be combined with a monorepo workspace yet (semrel rejects release_pr together with workspace:); use mode=release")
+		}
+		provider = configgen.ReleasePRProvider(opts.Forge)
+		if provider == "" {
+			forge := opts.Forge
+			if forge == "" || forge == project.ForgeUnknown {
+				return nil, fmt.Errorf("release-pr mode on %s needs forge=github or forge=gitlab (only @semrel/provider-github and @semrel/provider-gitlab implement release PRs)", opts.Platform)
+			}
+			return nil, fmt.Errorf("release-pr mode is not supported on %s/%s yet: only @semrel/provider-github and @semrel/provider-gitlab implement release PRs; use mode=release", opts.Platform, forge)
+		}
+	}
+
 	d := data{
 		Options:          opts,
 		ReleasePR:        opts.Mode == ModeReleasePR,
 		Version:          opts.SemrelVersion,
 		Checkout:         CheckoutAction,
 		Image:            AlpineImage,
-		PRBranchPrefix:   ReleasePRBranchPrefix,
-		ReleaseCommit:    ReleaseCommitPrefix,
+		Provider:         provider,
 		SupportsCIOutput: !opts.Monorepo,
 	}
 	if opts.SemrelVersion == DefaultSemrelVersion {
@@ -184,6 +208,7 @@ func Generate(opts Options) (*Result, error) {
 		d.ReleaseCmd = "semrel" + d.ConfigFlag + " release"
 		d.DryRunCmd = "semrel" + d.ConfigFlag + " release --dry-run"
 	}
+	d.ReleasePRCmd = "semrel" + d.ConfigFlag + " release-pr"
 	for _, b := range opts.Branches {
 		d.PRTargetRules = append(d.PRTargetRules, gitlabRule("$CI_MERGE_REQUEST_TARGET_BRANCH_NAME", b))
 		d.ReleaseRules = append(d.ReleaseRules, gitlabRule("$CI_COMMIT_BRANCH", b))
@@ -202,6 +227,7 @@ func Generate(opts Options) (*Result, error) {
 	res := &Result{
 		Platform:        opts.Platform,
 		Mode:            opts.Mode,
+		Forge:           opts.Forge,
 		ConditionPlugin: configgen.ConditionPlugin(opts.Platform),
 	}
 	res.Files = []File{{
@@ -210,8 +236,8 @@ func Generate(opts Options) (*Result, error) {
 		Executable:  opts.Platform == project.PlatformGeneric,
 		Description: describe(opts),
 	}}
-	res.ConfigSnippet = configSnippet(opts, res.ConditionPlugin)
-	res.RequiredSecrets = secrets(opts.Platform)
+	res.ConfigSnippet = configSnippet(opts, res.ConditionPlugin, provider)
+	res.RequiredSecrets = secrets(opts)
 	res.Notes = notes(opts, d)
 	return res, nil
 }
@@ -280,14 +306,15 @@ func circleBranches(branches []string) string {
 	return strings.Join(out, ", ")
 }
 
-func configSnippet(o Options, condition string) string {
+func configSnippet(o Options, condition, provider string) string {
 	var b strings.Builder
 	b.WriteString("branches:\n")
 	for _, br := range o.Branches {
 		fmt.Fprintf(&b, "  - name: %q\n", br)
 	}
-	if o.Mode == ModeReleasePR {
-		b.WriteString("release_pr: {}\n")
+	if provider != "" {
+		b.WriteString("release_pr:\n  enabled: true\n  title: \"chore(release): {version}\"\n  on_empty: close\n")
+		fmt.Fprintf(&b, "  provider:\n    uses: %q\n", provider)
 	}
 	b.WriteString("plugins:\n")
 	if condition != "" {
@@ -296,29 +323,52 @@ func configSnippet(o Options, condition string) string {
 	plugins := append([]string(nil), o.Plugins...)
 	sort.Strings(plugins)
 	for _, p := range plugins {
-		if p == condition {
+		if p == condition || p == provider {
 			continue
 		}
 		fmt.Fprintf(&b, "  - uses: %q\n", p)
 	}
+	if provider != "" {
+		fmt.Fprintf(&b, "  - uses: %q\n    phase: release\n", provider)
+	}
 	return b.String()
 }
 
-func secrets(platform string) []string {
-	switch platform {
+func secrets(o Options) []string {
+	releasePR := o.Mode == ModeReleasePR
+	switch o.Platform {
 	case project.PlatformGitHubActions:
+		if releasePR {
+			return []string{"GITHUB_TOKEN (automatic; the release job requests contents: write and pull-requests: write) or a GitHub App / fine-grained token if CI must run on the release PR"}
+		}
 		return []string{"GITHUB_TOKEN (automatic; the release job requests contents: write)"}
 	case project.PlatformGitLabCI:
+		if releasePR {
+			return []string{"GITLAB_TOKEN: masked + protected CI/CD variable holding a project or group access token with api and write_repository scopes (CI_JOB_TOKEN cannot push branches or manage merge requests)"}
+		}
 		return []string{"SEMREL_TOKEN: masked + protected CI/CD variable holding a project access token (scopes: api, write_repository; role: Maintainer to push to protected branches)"}
 	case project.PlatformGiteaActions:
 		return []string{"SEMREL_TOKEN: repository secret holding a Gitea/Forgejo access token with write:repository scope"}
 	case project.PlatformBitbucket:
 		return []string{"BITBUCKET_USERNAME and BITBUCKET_APP_PASSWORD: secured repository variables (app password with repository:write and pullrequest:write)"}
 	case project.PlatformCircleCI:
+		if releasePR {
+			return []string{"CircleCI context `semrel` with " + forgeToken(o.Forge) + " (may push branches and manage pull/merge requests)", "a read/write user or deploy key so the release job can push the release branch and tags"}
+		}
 		return []string{"CircleCI context `semrel` with GITHUB_TOKEN (or your forge token)", "a read/write user or deploy key so the release job can push tags and commits"}
 	default:
+		if releasePR {
+			return []string{forgeToken(o.Forge) + " with permission to push branches and tags and to manage pull/merge requests"}
+		}
 		return []string{"a forge token exported as SEMREL_PLUGIN_TOKEN (or GITHUB_TOKEN) with permission to push tags and create releases"}
 	}
+}
+
+func forgeToken(forge string) string {
+	if forge == project.ForgeGitLab {
+		return "GITLAB_TOKEN (api + write_repository scopes)"
+	}
+	return "GITHUB_TOKEN (contents: write, pull-requests: write)"
 }
 
 func notes(o Options, d data) []string {
@@ -326,6 +376,14 @@ func notes(o Options, d data) []string {
 		"full git history is fetched so semrel sees every tag and commit since the last release",
 		"release jobs are serialized so two pipelines can never compute the same version",
 		"pull/merge requests get commitlint plus a dry-run preview of the release (as if merged into the target branch)",
+	}
+	if d.SupportsCIOutput {
+		switch o.Platform {
+		case project.PlatformGitHubActions:
+			n = append(n, "downstream build/publish jobs should declare `needs: release` and gate on `needs.release.outputs.released == 'true'` (also exposes tag and version)")
+		case project.PlatformGitLabCI:
+			n = append(n, "downstream jobs receive the dotenv variables of semrel:release; gate them on the released output being true")
+		}
 	}
 	if d.SHA256AMD64 == "" {
 		n = append(n, "semrel "+o.SemrelVersion+" is verified against the release's checksums.txt; pin its sha256 for stronger supply-chain guarantees")
@@ -339,11 +397,18 @@ func notes(o Options, d data) []string {
 	}
 	if o.Mode == ModeReleasePR {
 		n = append(n,
-			"release-pr mode relies on the `semrel release-pr` command and the `release_pr:` config key (rolling release PR/MR); requires a semrel version that ships it",
-			"the real release runs when a commit whose message starts with "+ReleaseCommitPrefix+" or that merges a "+ReleasePRBranchPrefix+"* branch lands on a release branch",
+			"release-pr mode needs "+releasePRSemrelNote+" and a provider plugin that implements release PRs ("+d.Provider+"); set semrel_version accordingly",
+			"every push runs `semrel release` first (it only releases a merged release commit, detected by the Semrel-Release trailer, the hidden PR-body marker or the title, and otherwise exits 0 with \"nothing to release\") and then `semrel release-pr` to create, update or close the rolling release request",
+			"enable release_pr in .semrel.yaml (see config_snippet); release_pr cannot be combined with workspace:",
 		)
-		if o.Platform == project.PlatformGitHubActions {
-			n = append(n, "pull requests opened with GITHUB_TOKEN do not trigger workflows; use a GitHub App or fine-grained token secret instead of GITHUB_TOKEN for the release-pr step if you need checks on the release PR")
+		switch o.Platform {
+		case project.PlatformGitHubActions:
+			n = append(n,
+				"enable Settings → Actions → General → \"Allow GitHub Actions to create and approve pull requests\"",
+				"pull requests opened with GITHUB_TOKEN do not trigger workflows; to run CI on the release PR, use a GitHub App token or fine-grained PAT for actions/checkout and the GITHUB_TOKEN env of the release steps",
+			)
+		case project.PlatformGitLabCI:
+			n = append(n, "GITLAB_TOKEN must be a project/group access token with api and write_repository; CI_JOB_TOKEN can neither push branches nor manage merge requests")
 		}
 	}
 	if o.Monorepo {

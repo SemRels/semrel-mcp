@@ -61,16 +61,10 @@ case "$mode" in
       exit 2
     fi
     git checkout -B "$branch"
-    # A release PR/MR merge is a commit titled "chore(release)..." or a merge of a semrel/release-* branch.
-    case "$(git log -1 --format=%B)" in
-      "chore(release)"*|*"semrel/release-"*) is_release=true ;;
-      *) is_release=false ;;
-    esac
-    if [ "$is_release" = true ]; then
-      semrel release
-    else
-      semrel release-pr
-    fi
+    # Releases only a merged release PR/MR; otherwise "nothing to release" (exit 0).
+    semrel release
+    # Opens, updates or closes the rolling release PR/MR (@semrel/provider-gitlab).
+    semrel release-pr
     ;;
   *)
     echo "usage: $0 preview|release" >&2

@@ -69,16 +69,10 @@ jobs:
             git checkout -B "$CIRCLE_BRANCH"
             git config user.name "semrel"
             git config user.email "semrel@users.noreply.github.com"
-            # A release PR/MR merge is a commit titled "chore(release)..." or a merge of a semrel/release-* branch.
-            case "$(git log -1 --format=%B)" in
-              "chore(release)"*|*"semrel/release-"*) is_release=true ;;
-              *) is_release=false ;;
-            esac
-            if [ "$is_release" = true ]; then
-              semrel release
-            else
-              semrel release-pr
-            fi
+            # Releases only a merged release PR/MR; otherwise "nothing to release" (exit 0).
+            semrel release
+            # Opens, updates or closes the rolling release PR/MR (@semrel/provider-github).
+            semrel release-pr
 
 workflows:
   semrel:

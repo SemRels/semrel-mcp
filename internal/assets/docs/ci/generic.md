@@ -16,3 +16,6 @@ Use the portable `scripts/semrel-release.sh`:
   `git checkout -B <branch>`.
 - There is no condition plugin for unknown CI systems; restrict the release
   mode to your default-branch job.
+- Release-PR mode requires a GitHub or GitLab remote (pass `forge`). Run `semrel release`
+  and then `semrel release-pr` on every push to the default branch. Only
+  `@semrel/provider-github` and `@semrel/provider-gitlab` implement release PRs/MRs.

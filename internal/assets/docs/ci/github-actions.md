@@ -22,5 +22,24 @@
 - Protected branches: if the release commit (CHANGELOG.md / version files) must
   land on a protected branch, allow the workflow to bypass protection or use
   release-PR mode.
-- Release-PR mode: pull requests created with `GITHUB_TOKEN` do not trigger
-  workflows. Use a GitHub App token if the release PR needs CI checks.
+
+## Release-PR mode
+
+Enable `release_pr: { enabled: true }` and list `@semrel/provider-github` as a plugin.
+On every push to the default branch, run both commands in this order:
+
+1. `semrel release --github-output`. This releases only a merged release PR, which semrel detects by the
+   `Semrel-Release: vX.Y.Z` trailer, the hidden PR-body marker or the title. Otherwise it exits 0 with
+   "nothing to release".
+2. `semrel release-pr --github-output`. This creates, updates or closes the rolling release PR.
+
+Do not detect release merges with commit-message heuristics in the workflow.
+
+- The release job needs `contents: write`, `pull-requests: write`, `fetch-depth: 0` and a git identity.
+- Gate downstream build/publish jobs on `needs.release.outputs.released == 'true'`.
+- Enable *Settings → Actions → General → Allow GitHub Actions to create and
+  approve pull requests*.
+- Pull requests and pushes made with `GITHUB_TOKEN` do not trigger workflows.
+  If the release PR needs CI checks, use a GitHub App token or a fine-grained PAT
+  for `actions/checkout` and the `GITHUB_TOKEN` env.
+- `release_pr` cannot be combined with `workspace:` yet.

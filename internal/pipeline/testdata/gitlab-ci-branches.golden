@@ -63,7 +63,8 @@ semrel:release:
     GIT_STRATEGY: clone
     SEMREL_PLUGIN_TOKEN: $SEMREL_TOKEN
   script:
-    - git checkout -B "$CI_COMMIT_BRANCH"
+    # GitLab checks out a detached HEAD; semrel needs the branch.
+    - git checkout -B "$CI_COMMIT_BRANCH" "$CI_COMMIT_SHA"
     - git config user.name "semrel"
     - git config user.email "semrel@noreply.${CI_SERVER_HOST}"
     - git remote set-url origin "${CI_SERVER_PROTOCOL}://oauth2:${SEMREL_TOKEN}@${CI_SERVER_FQDN}/${CI_PROJECT_PATH}.git"

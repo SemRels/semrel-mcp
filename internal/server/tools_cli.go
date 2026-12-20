@@ -404,7 +404,7 @@ func (srv *server) configValidate(ctx context.Context, _ *mcp.CallToolRequest, i
 			out.SchemaErrors = errs
 		}
 		if strings.Contains(string(doc), "release_pr:") && len(out.SchemaErrors) > 0 {
-			out.Hints = append(out.Hints, "release_pr is a new key; schemas published before semrel release-pr support reject it")
+			out.Hints = append(out.Hints, "release_pr is a new key (SemRels/semrel#415); schemas published before semrel release-pr support reject it")
 		}
 	}
 	out.Valid = len(out.SchemaErrors) == 0 && (out.CLI == nil || out.CLI.Success)

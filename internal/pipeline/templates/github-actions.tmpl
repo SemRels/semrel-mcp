@@ -5,6 +5,8 @@
 [%- if .ReleasePR %]
 # keeps a rolling release PR up to date on every push; merging the release PR
 # tags and publishes the release.
+# Requires "Allow GitHub Actions to create and approve pull requests"
+# (Settings → Actions → General).
 [%- else %]
 # releases on every push to a release branch.
 [%- end %]
@@ -77,11 +79,28 @@ jobs:
     concurrency:
       group: semrel-release-${{ github.ref }}
       cancel-in-progress: false
+[%- if .SupportsCIOutput %]
+    # Gate downstream build/publish jobs on needs.release.outputs.released == 'true'.
+    outputs:
+      released: ${{ steps.semrel.outputs.released }}
+      version: ${{ steps.semrel.outputs.version }}
+      tag: ${{ steps.semrel.outputs.tag }}
+[%- if .ReleasePR %]
+      release_pr_action: ${{ steps.release_pr.outputs.action }}
+      release_pr_url: ${{ steps.release_pr.outputs.pr_url }}
+[%- end %]
+[%- end %]
     steps:
       - name: Checkout (full history)
         uses: [% .Checkout %]
         with:
           fetch-depth: 0
+[%- if .ReleasePR %]
+          # PRs and pushes made with GITHUB_TOKEN do not trigger workflows. To run CI
+          # on the release PR, use a GitHub App token or fine-grained PAT here and in
+          # the GITHUB_TOKEN env below.
+          token: ${{ secrets.GITHUB_TOKEN }}
+[%- end %]
 
       - name: Install semrel
         env:
@@ -104,24 +123,18 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 [%- if .ReleasePR %]
 
-      - name: Detect release PR merge
-        id: kind
-        run: |
-          set -eu
-[% include "is-release-merge" . | indent 10 %]
-          echo "release=${is_release}" >> "$GITHUB_OUTPUT"
-
-      - name: Release
-        if: steps.kind.outputs.release == 'true'
+      # Releases only a merged release PR; otherwise "nothing to release" (exit 0).
+      - name: Release merged release PR
+        id: semrel
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: [% .ReleaseCmd %][% if .SupportsCIOutput %] --github-output[% end %]
+        run: [% .ReleaseCmd %] --github-output
 
-      - name: Update release PR
-        if: steps.kind.outputs.release != 'true'
+      - name: Open, update or close the release PR
+        id: release_pr
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: semrel[% .ConfigFlag %] release-pr
+        run: [% .ReleasePRCmd %] --github-output
 [%- else %]
 
       - name: Release

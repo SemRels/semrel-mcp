@@ -31,6 +31,8 @@ type ConfigGenerateInput struct {
 	Dir            string             `json:"dir" jsonschema:"project directory to inspect"`
 	Platform       string             `json:"platform,omitempty" jsonschema:"CI platform (default: detected): github-actions, gitlab-ci, gitea-actions, bitbucket-pipelines, circleci, generic"`
 	Mode           string             `json:"mode,omitempty" jsonschema:"release (default) or release-pr"`
+	ReleasePR      bool               `json:"release_pr,omitempty" jsonschema:"emit an enabled release_pr: block with the matching provider (same as mode=release-pr; GitHub and GitLab only)"`
+	Forge          string             `json:"forge,omitempty" jsonschema:"git host: github, gitlab, gitea or bitbucket (default: detected from the git remote or implied by the platform)"`
 	Branches       []configgen.Branch `json:"branches,omitempty" jsonschema:"release branches (default: the detected default branch)"`
 	TagPrefix      string             `json:"tag_prefix,omitempty" jsonschema:"git tag prefix (default v)"`
 	Changelog      *bool              `json:"changelog,omitempty" jsonschema:"maintain CHANGELOG.md with @semrel/generator-changelog-md (default true)"`
@@ -48,7 +50,8 @@ type ConfigGenerateOutput struct {
 // PipelineInput is the input of generate_ci_pipeline.
 type PipelineInput struct {
 	Platform      string   `json:"platform,omitempty" jsonschema:"github-actions, gitlab-ci, gitea-actions, bitbucket-pipelines, circleci or generic (default: detected from dir, else github-actions)"`
-	Mode          string   `json:"mode,omitempty" jsonschema:"release (release on every push to a release branch, default) or release-pr (rolling release PR via semrel release-pr; merging it releases)"`
+	Mode          string   `json:"mode,omitempty" jsonschema:"release (release on every push to a release branch, default) or release-pr (every push runs semrel release, which only releases a merged release PR, then semrel release-pr; GitHub/GitLab only, not with monorepo)"`
+	Forge         string   `json:"forge,omitempty" jsonschema:"git host (github or gitlab) for release-pr mode on circleci/generic (default: detected from dir)"`
 	Branches      []string `json:"branches,omitempty" jsonschema:"release branches; globs like release/* are allowed (default: default branch)"`
 	DefaultBranch string   `json:"default_branch,omitempty" jsonschema:"default branch (default: detected from dir, else main)"`
 	Plugins       []string `json:"plugins,omitempty" jsonschema:"plugin references to pre-install in the release job, e.g. @semrel/updater-npm"`
@@ -98,7 +101,7 @@ func (srv *server) configGenerate(ctx context.Context, _ *mcp.CallToolRequest, i
 		return nil, ConfigGenerateOutput{}, err
 	}
 	opts := configgen.Options{
-		Env: env, Platform: in.Platform, Mode: in.Mode, Branches: in.Branches,
+		Env: env, Platform: in.Platform, Mode: in.Mode, ReleasePR: in.ReleasePR, Forge: in.Forge, Branches: in.Branches,
 		TagPrefix: in.TagPrefix, Changelog: in.Changelog == nil || *in.Changelog,
 		VersionCeiling: in.VersionCeiling,
 	}
@@ -128,7 +131,7 @@ func (srv *server) configGenerate(ctx context.Context, _ *mcp.CallToolRequest, i
 func (srv *server) generatePipeline(_ context.Context, _ *mcp.CallToolRequest, in PipelineInput) (*mcp.CallToolResult, *pipeline.Result, error) {
 	opts := pipeline.Options{
 		Platform: in.Platform, Mode: in.Mode, Branches: in.Branches, DefaultBranch: in.DefaultBranch,
-		Plugins: in.Plugins, SemrelVersion: in.SemrelVersion, ConfigPath: in.ConfigPath,
+		Plugins: in.Plugins, SemrelVersion: in.SemrelVersion, ConfigPath: in.ConfigPath, Forge: in.Forge,
 	}
 	if in.Monorepo != nil {
 		opts.Monorepo = *in.Monorepo
@@ -143,6 +146,9 @@ func (srv *server) generatePipeline(_ context.Context, _ *mcp.CallToolRequest, i
 		}
 		if opts.DefaultBranch == "" {
 			opts.DefaultBranch = env.DefaultBranch
+		}
+		if opts.Forge == "" && env.Forge.Kind != project.ForgeUnknown {
+			opts.Forge = env.Forge.Kind
 		}
 		if in.Monorepo == nil && env.SemrelConfig != "" {
 			opts.Monorepo = hasWorkspaceSection(filepath.Join(env.Dir, env.SemrelConfig))

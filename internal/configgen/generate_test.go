@@ -140,14 +140,46 @@ func TestGenerateReleasePRGitLab(t *testing.T) {
 	if _, ok := u["@semrel/updater-go"]; ok {
 		t.Errorf("updater-go must be opt-in")
 	}
-	if u["@semrel/provider-git"]["push_branch"] == "true" {
-		t.Errorf("release-pr mode must not push the release branch")
+	if _, ok := u["@semrel/provider-git"]; ok {
+		t.Errorf("release-pr mode must not push the release branch via provider-git")
+	}
+	rp := *p.ReleasePR
+	if rp["enabled"] != true || rp["on_empty"] != "close" || rp["provider"].(map[string]any)["uses"] != "@semrel/provider-gitlab" {
+		t.Errorf("release_pr block = %v", rp)
 	}
 	if !strings.Contains(res.Content, `prerelease: "beta"`) || !strings.Contains(res.Content, `version_ceiling: "1.0.0"`) {
 		t.Errorf("branches/ceiling not rendered:\n%s", res.Content)
 	}
 	if len(res.Warnings) == 0 || !strings.Contains(res.Warnings[0], "registry was not consulted") {
 		t.Errorf("expected unverified warning, got %v", res.Warnings)
+	}
+}
+
+func TestGenerateReleasePROption(t *testing.T) {
+	e := env(t.TempDir())
+	e.Forge.Kind = project.ForgeGitHub
+	e.Monorepo = true
+	res, err := Generate(Options{Env: e, Platform: project.PlatformGitHubActions, ReleasePR: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Mode != ModeReleasePR || !strings.Contains(res.Content, `uses: "@semrel/provider-github"`) {
+		t.Errorf("release_pr option not applied:\n%s", res.Content)
+	}
+	if !strings.Contains(strings.Join(res.Warnings, "\n"), "workspace") {
+		t.Errorf("expected monorepo warning, got %v", res.Warnings)
+	}
+	if _, err := Generate(Options{Env: env(t.TempDir()), ReleasePR: true, Mode: ModeRelease}); err == nil {
+		t.Error("expected conflict error")
+	}
+	for _, o := range []Options{
+		{Env: env(t.TempDir()), Platform: project.PlatformGiteaActions, ReleasePR: true},
+		{Env: env(t.TempDir()), Platform: project.PlatformGeneric, Forge: project.ForgeBitbucket, ReleasePR: true},
+		{Env: env(t.TempDir()), Platform: project.PlatformGitHubActions, Forge: project.ForgeGitLab, ReleasePR: true},
+	} {
+		if _, err := Generate(o); err == nil {
+			t.Errorf("expected release-pr error for %s/%s", o.Platform, o.Forge)
+		}
 	}
 }
 
@@ -187,6 +219,16 @@ func TestGeneratedConfigMatchesCoreSchema(t *testing.T) {
 			if err != nil || len(errs) != 0 {
 				t.Errorf("%s (ceiling %q): schema errors %v %v\n%s", platform, ceiling, err, errs, res.Content)
 			}
+		}
+	}
+	for _, forge := range []string{project.ForgeGitHub, project.ForgeGitLab} {
+		res, err := Generate(Options{Env: env(t.TempDir(), ecos...), Platform: project.PlatformGeneric, Forge: forge, ReleasePR: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		errs, err := configcheck.Validate(assets.CoreSchema(), []byte(res.Content))
+		if err != nil || len(errs) != 0 {
+			t.Errorf("release-pr %s: schema errors %v %v\n%s", forge, err, errs, res.Content)
 		}
 	}
 }

@@ -14,3 +14,5 @@
 - Serialize releases with `concurrency` where supported; on older instances
   avoid parallel pushes to the release branch.
 - Pull requests run commitlint plus a dry-run preview.
+- Release-PR mode (`semrel release-pr`) is not available here yet. Only
+  `@semrel/provider-github` and `@semrel/provider-gitlab` implement release PRs/MRs.

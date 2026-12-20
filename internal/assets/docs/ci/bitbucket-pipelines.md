@@ -15,3 +15,5 @@
 - `pull-requests` pipelines run commitlint and a dry-run preview.
 - Bitbucket checks out a detached HEAD; `git checkout -B $BITBUCKET_BRANCH`
   gives semrel a branch to release from.
+- Release-PR mode (`semrel release-pr`) is not available here yet. Only
+  `@semrel/provider-github` and `@semrel/provider-gitlab` implement release PRs/MRs.

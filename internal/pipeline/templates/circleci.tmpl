@@ -63,12 +63,10 @@ jobs:
             git config user.name "semrel"
             git config user.email "semrel@users.noreply.github.com"
 [%- if .ReleasePR %]
-[% include "is-release-merge" . | indent 12 %]
-            if [ "$is_release" = true ]; then
-              [% .ReleaseCmd %]
-            else
-              semrel[% .ConfigFlag %] release-pr
-            fi
+            # Releases only a merged release PR/MR; otherwise "nothing to release" (exit 0).
+            [% .ReleaseCmd %]
+            # Opens, updates or closes the rolling release PR/MR ([% .Provider %]).
+            [% .ReleasePRCmd %]
 [%- else %]
             [% .ReleaseCmd %]
 [%- end %]

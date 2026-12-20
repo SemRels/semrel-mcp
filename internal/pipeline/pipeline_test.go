@@ -18,22 +18,31 @@ import (
 
 var update = flag.Bool("update", false, "update golden files")
 
+// releasePRForge lists the platforms that support release-pr mode and the
+// forge used for them in tests.
+var releasePRForge = map[string]string{
+	project.PlatformGitHubActions: "",
+	project.PlatformGitLabCI:      "",
+	project.PlatformCircleCI:      project.ForgeGitHub,
+	project.PlatformGeneric:       project.ForgeGitLab,
+}
+
 func TestGolden(t *testing.T) {
 	cases := []struct {
 		name string
 		opts Options
 	}{}
 	for _, p := range project.Platforms {
-		cases = append(cases,
-			struct {
+		cases = append(cases, struct {
+			name string
+			opts Options
+		}{p + "-release", Options{Platform: p, Mode: ModeRelease}})
+		if forge, ok := releasePRForge[p]; ok {
+			cases = append(cases, struct {
 				name string
 				opts Options
-			}{p + "-release", Options{Platform: p, Mode: ModeRelease}},
-			struct {
-				name string
-				opts Options
-			}{p + "-release-pr", Options{Platform: p, Mode: ModeReleasePR}},
-		)
+			}{p + "-release-pr", Options{Platform: p, Mode: ModeReleasePR, Forge: forge}})
+		}
 	}
 	cases = append(cases,
 		struct {
@@ -89,23 +98,44 @@ func TestGolden(t *testing.T) {
 func TestBestPractices(t *testing.T) {
 	for _, p := range project.Platforms {
 		for _, mode := range []string{ModeRelease, ModeReleasePR} {
-			res, err := Generate(Options{Platform: p, Mode: mode})
+			forge, supported := releasePRForge[p]
+			if mode == ModeReleasePR && !supported {
+				continue
+			}
+			res, err := Generate(Options{Platform: p, Mode: mode, Forge: forge})
 			if err != nil {
 				t.Fatal(err)
 			}
 			c := res.Files[0].Content
 			mustContain := []string{"--dry-run", "commitlint", "sha256sum -c", DefaultSemrelSHA256AMD64}
 			if mode == ModeReleasePR {
-				mustContain = append(mustContain, "release-pr", ReleasePRBranchPrefix)
+				mustContain = append(mustContain, "semrel release-pr")
+				// semrel release detects merged release commits itself; no message heuristics.
+				for _, banned := range []string{"chore(release)", "semrel/release-", "is_release"} {
+					if strings.Contains(c, banned) {
+						t.Errorf("%s/%s: pipeline must not contain %q", p, mode, banned)
+					}
+				}
+				if strings.Index(c, "semrel release-pr") < strings.LastIndex(c, "semrel release ") {
+					t.Errorf("%s: semrel release must run before semrel release-pr", p)
+				}
+				if !strings.Contains(res.ConfigSnippet, "enabled: true") || !strings.Contains(res.ConfigSnippet, "@semrel/provider-git") {
+					t.Errorf("%s: snippet lacks release_pr block or provider:\n%s", p, res.ConfigSnippet)
+				}
 			}
 			switch p {
 			case project.PlatformGitHubActions:
 				mustContain = append(mustContain, "fetch-depth: 0", CheckoutAction, "contents: write", "cancel-in-progress: false", "permissions:\n  contents: read")
 				if mode == ModeReleasePR {
-					mustContain = append(mustContain, "pull-requests: write")
+					mustContain = append(mustContain, "pull-requests: write", "semrel release --github-output", "semrel release-pr --github-output", "released: ${{ steps.semrel.outputs.released }}")
 				}
 			case project.PlatformGitLabCI:
-				mustContain = append(mustContain, `GIT_DEPTH: "0"`, "resource_group:", AlpineImage, "SEMREL_PLUGIN_TOKEN: $SEMREL_TOKEN")
+				mustContain = append(mustContain, `GIT_DEPTH: "0"`, "resource_group:", AlpineImage, `git checkout -B "$CI_COMMIT_BRANCH" "$CI_COMMIT_SHA"`)
+				if mode == ModeReleasePR {
+					mustContain = append(mustContain, "SEMREL_PLUGIN_TOKEN: $GITLAB_TOKEN", "semrel release --gitlab-dotenv release.env", "semrel release-pr --gitlab-dotenv release-pr.env")
+				} else {
+					mustContain = append(mustContain, "SEMREL_PLUGIN_TOKEN: $SEMREL_TOKEN")
+				}
 			case project.PlatformBitbucket:
 				mustContain = append(mustContain, "depth: full", "concurrency-group:", AlpineImage)
 			case project.PlatformCircleCI:
@@ -154,6 +184,31 @@ func TestValidation(t *testing.T) {
 		if _, err := Generate(o); err == nil {
 			t.Errorf("expected error for %+v", o)
 		}
+	}
+}
+
+func TestReleasePRUnsupported(t *testing.T) {
+	cases := map[string]Options{
+		"gitea":             {Platform: project.PlatformGiteaActions},
+		"bitbucket":         {Platform: project.PlatformBitbucket},
+		"circleci-no-forge": {Platform: project.PlatformCircleCI},
+		"circleci-gitea":    {Platform: project.PlatformCircleCI, Forge: project.ForgeGitea},
+		"generic-unknown":   {Platform: project.PlatformGeneric, Forge: project.ForgeUnknown},
+		"monorepo":          {Platform: project.PlatformGitHubActions, Monorepo: true},
+		"forge-mismatch":    {Platform: project.PlatformGitHubActions, Forge: project.ForgeGitLab},
+	}
+	for name, o := range cases {
+		o.Mode = ModeReleasePR
+		if _, err := Generate(o); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+	res, err := Generate(Options{Platform: project.PlatformCircleCI, Mode: ModeReleasePR, Forge: project.ForgeGitLab})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(res.ConfigSnippet, `uses: "@semrel/provider-gitlab"`) || !strings.Contains(strings.Join(res.RequiredSecrets, " "), "GITLAB_TOKEN") {
+		t.Errorf("circleci on gitlab should use provider-gitlab and GITLAB_TOKEN: %+v", res)
 	}
 }
 

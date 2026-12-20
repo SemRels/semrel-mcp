@@ -48,6 +48,8 @@ type Options struct {
 	Changelog bool
 	// Mode is release (default) or release-pr.
 	Mode string
+	// ReleasePR emits the release_pr: block (same as Mode release-pr).
+	ReleasePR bool
 	// Catalog is the registry catalog; nil means availability is unknown.
 	Catalog []registry.Plugin
 	// VersionCeiling optionally keeps releases below a version (e.g. 1.0.0).
@@ -138,6 +140,33 @@ var providerByForge = map[string]string{
 	project.ForgeBitbucket: "provider-bitbucket",
 }
 
+// releasePRProviders maps the forges whose provider plugins implement
+// release-PR mode (upsert/close pull request) to that provider.
+var releasePRProviders = map[string]string{
+	project.ForgeGitHub: "provider-github",
+	project.ForgeGitLab: "provider-gitlab",
+}
+
+// ReleasePRProvider returns the canonical provider plugin that manages
+// release PRs/MRs on the forge, or "" when release-PR mode is unsupported.
+func ReleasePRProvider(forge string) string {
+	if p := releasePRProviders[forge]; p != "" {
+		return registry.FirstPartyNamespace + "/" + p
+	}
+	return ""
+}
+
+var forgeByPlatform = map[string]string{
+	project.PlatformGitHubActions: project.ForgeGitHub,
+	project.PlatformGitLabCI:      project.ForgeGitLab,
+	project.PlatformGiteaActions:  project.ForgeGitea,
+	project.PlatformBitbucket:     project.ForgeBitbucket,
+}
+
+// PlatformForge returns the forge implied by a forge-specific CI platform
+// ("" for circleci and generic).
+func PlatformForge(platform string) string { return forgeByPlatform[platform] }
+
 // Generate builds a .semrel.yaml for the project.
 func Generate(opts Options) (*Result, error) {
 	if opts.Env == nil {
@@ -146,6 +175,12 @@ func Generate(opts Options) (*Result, error) {
 	mode := opts.Mode
 	if mode == "" {
 		mode = ModeRelease
+		if opts.ReleasePR {
+			mode = ModeReleasePR
+		}
+	}
+	if opts.ReleasePR && mode != ModeReleasePR {
+		return nil, fmt.Errorf("release_pr=true conflicts with mode %q", mode)
 	}
 	if mode != ModeRelease && mode != ModeReleasePR {
 		return nil, fmt.Errorf("mode must be %q or %q", ModeRelease, ModeReleasePR)
@@ -157,6 +192,21 @@ func Generate(opts Options) (*Result, error) {
 	forge := opts.Forge
 	if forge == "" {
 		forge = opts.Env.Forge.Kind
+	}
+	if pf := PlatformForge(platform); pf != "" {
+		switch {
+		case forge == "" || forge == project.ForgeUnknown:
+			forge = pf
+		case mode == ModeReleasePR && forge != pf:
+			if opts.Forge != "" {
+				return nil, fmt.Errorf("platform %s runs on %s, but forge %q was given", platform, pf, opts.Forge)
+			}
+			// The release PR lives on the forge that runs the CI platform.
+			forge = pf
+		}
+	}
+	if mode == ModeReleasePR && releasePRProviders[forge] == "" {
+		return nil, fmt.Errorf("release-pr mode needs a GitHub or GitLab repository (forge %q): only @semrel/provider-github and @semrel/provider-gitlab implement release PRs/MRs; use mode=release or set forge", forge)
 	}
 	tagPrefix := opts.TagPrefix
 	if tagPrefix == "" {
@@ -224,16 +274,19 @@ func Generate(opts Options) (*Result, error) {
 	}
 
 	hasReleaseCommit := mode == ModeRelease
-	gitArgs := map[string]string{}
 	if hasReleaseCommit {
-		gitArgs["push_branch"] = "true"
+		// In release-PR mode semrel pushes the tag itself and the release
+		// commit arrives through the merged PR/MR, so provider-git is not needed.
+		suggestions = append(suggestions, Suggestion{
+			Uses: "provider-git", Phase: "release", Enabled: true, Args: map[string]string{"push_branch": "true"},
+			Reason: "push the release tag and the release commit to origin",
+		})
 	}
-	suggestions = append(suggestions, Suggestion{
-		Uses: "provider-git", Phase: "release", Enabled: true, Args: gitArgs,
-		Reason: "push the release tag" + map[bool]string{true: " and the release commit", false: ""}[hasReleaseCommit] + " to origin",
-	})
 	if prov := providerByForge[forge]; prov != "" {
 		s := Suggestion{Uses: prov, Phase: "release", Enabled: true, Reason: "create the " + forge + " release with notes"}
+		if mode == ModeReleasePR {
+			s.Reason += " and manage the rolling release " + map[bool]string{true: "MR", false: "PR"}[forge == project.ForgeGitLab]
+		}
 		switch forge {
 		case project.ForgeGitea:
 			s.Note = "set SEMREL_PLUGIN_BASE_URL to your Gitea/Forgejo URL"
@@ -269,13 +322,24 @@ func Generate(opts Options) (*Result, error) {
 		res.Warnings = append(res.Warnings,
 			"the release commit (CHANGELOG.md / version files) is pushed by @semrel/provider-git to the release branch; branch protection must allow the CI token to push, or use mode=release-pr")
 	}
-	if opts.Env.Monorepo {
+	if mode == ModeReleasePR {
+		for _, s := range suggestions {
+			if s.Uses == ReleasePRProvider(forge) && !s.Enabled {
+				res.Warnings = append(res.Warnings, s.Uses+" is required for release_pr but is not available; release-pr will fail until it is installed")
+			}
+		}
+		res.Warnings = append(res.Warnings, "release_pr needs a semrel version that ships `semrel release-pr` (SemRels/semrel#415) and a provider plugin version with release-PR support")
+		if opts.Env.Monorepo {
+			res.Warnings = append(res.Warnings, "release_pr cannot be combined with a workspace: section yet (semrel rejects it); keep this repository on a single release stream or use mode=release with `semrel workspace release`")
+		}
+	}
+	if opts.Env.Monorepo && mode != ModeReleasePR {
 		res.Warnings = append(res.Warnings,
 			"monorepo detected ("+strings.Join(opts.Env.MonorepoHints, ", ")+"); consider a workspace: section and `semrel workspace release` (see https://semrel.io/guide/monorepo/)")
 	}
 	res.Plugins = suggestions
 	res.Secrets = requiredSecrets(platform, forge)
-	res.Content = render(opts, branches, tagPrefix, mode, suggestions)
+	res.Content = render(opts, branches, tagPrefix, mode, ReleasePRProvider(forge), suggestions)
 	res.NextSteps = []string{
 		"write the content to " + res.Path + " and review the commented-out suggestions",
 		"run semrel_config_validate and semrel_release_dry_run to verify",
@@ -392,7 +456,7 @@ var standardRules = [][2]string{
 	{"feat", "minor"}, {"fix", "patch"}, {"perf", "patch"}, {"revert", "patch"}, {"deps", "patch"},
 }
 
-func render(opts Options, branches []Branch, tagPrefix, mode string, plugins []Suggestion) string {
+func render(opts Options, branches []Branch, tagPrefix, mode, prProvider string, plugins []Suggestion) string {
 	var b strings.Builder
 	w := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
 	w("# yaml-language-server: $schema=%s\n", SchemaURL)
@@ -424,11 +488,19 @@ func render(opts Options, branches []Branch, tagPrefix, mode string, plugins []S
 	}
 	if mode == ModeReleasePR {
 		w("\n# Release-PR mode: `semrel release-pr` keeps a rolling release PR/MR with the\n")
-		w("# version bump and changelog up to date on every push to the release branch;\n")
-		w("# merging that PR/MR lets `semrel release` tag and publish the release.\n")
-		w("# Requires a semrel version that supports `semrel release-pr` (see semrel docs\n")
-		w("# for the available release_pr options).\n")
-		w("release_pr: {}\n")
+		w("# version bump and changelog up to date; `semrel release` only releases once\n")
+		w("# that PR/MR is merged. Run both (release first) on every push.\n")
+		w("release_pr:\n")
+		w("  enabled: true\n")
+		w("  # branch: \"semrel/release-{branch}\"\n")
+		w("  # base: %s\n", strconv.Quote(branches[0].Name))
+		w("  title: \"chore(release): {version}\"\n")
+		w("  # labels: [\"release\"]\n")
+		w("  # draft: false\n")
+		w("  # signoff: false  # set true if the repository enforces the DCO\n")
+		w("  on_empty: close\n")
+		w("  provider:\n")
+		w("    uses: %s\n", strconv.Quote(prProvider))
 	}
 	w("\nplugins:\n")
 	for _, p := range plugins {

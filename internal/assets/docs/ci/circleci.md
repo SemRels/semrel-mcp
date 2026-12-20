@@ -13,3 +13,6 @@
 - `serial-group` on the release workflow job serializes releases.
 - Branch filters keep releases on release branches; other branches get a
   commitlint + dry-run preview.
+- Release-PR mode requires a GitHub or GitLab remote (pass `forge`). Run `semrel release`
+  and then `semrel release-pr` on every push to the default branch. Only
+  `@semrel/provider-github` and `@semrel/provider-gitlab` implement release PRs/MRs.
