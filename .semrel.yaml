@@ -41,14 +41,13 @@ plugins:
   - uses: "@semrel/condition-github-actions"
     phase: condition
   # Keeps server.json (MCP registry manifest) version and OCI image tag in sync
-  # with the release. Pending the first release of @semrel/updater-mcp
-  # (https://github.com/SemRels/updater-mcp) — enable once it is in the registry.
-  # - uses: "@semrel/updater-mcp"
-  #   phase: pre-tag
-  #   args:
-  #     files:
-  #       - "server.json"
-  #     update_packages: "true"
+  # with the release.
+  - uses: "@semrel/updater-mcp"
+    phase: pre-tag
+    args:
+      files:
+        - "server.json"
+      update_packages: "true"
   - uses: "@semrel/generator-changelog-md"
     phase: pre-tag
     args:
