@@ -1,0 +1,556 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-22T08:11:03.127Z",
+  "plugins": [
+    {
+      "namespace": "@semrel",
+      "name": "provider-git",
+      "aliases": [
+        "@semrel/git",
+        "git",
+        "provider-git"
+      ],
+      "description": "Git provider",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "provider",
+      "repository": "https://github.com/SemRels/provider-git",
+      "tags": [
+        "git",
+        "provider",
+        "repository"
+      ],
+      "versions": [
+        {
+          "version": "0.5.0",
+          "releaseDate": "2026-10-21T17:46:30Z",
+          "downloadUrl": "https://github.com/SemRels/provider-git/releases/download/v0.5.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "9585d24672da84a6ec1777f752954a691bc3cdd37869052246f9adff7ffef8f2",
+            "linux_arm64": "4d2507a123dcbb4a29be7645fba1b7059adf2f9a42811c81d45c527d14af2b40",
+            "darwin_amd64": "2631623e2c8e51373bf05b3a1e75cc69d76a75271194a67808dd87f5c9591118",
+            "darwin_arm64": "b50f5262d31ac4f3759bc4c466591993aeb273d3ac3857a4beb02c996e4ab5f9",
+            "windows_amd64": "fdbba4cdb0f55e9a1daf2a071012e6729685aa9d9fddf0936ebf9f0901d2de35",
+            "windows_arm64": "2340a8db74606152892620daf9448f5432ad4a38a5a3914448be65829ddb11c8"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.5.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n\n### Bug Fixes\n\n* support legacy semrel release asset names (#42)\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* format go sources\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump github/codeql-action/upload-sarif (#64)\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#63)\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#62)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump github/codeql-action/upload-sarif from 4.38.1 to 4.38.2\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0 (#55)\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1 (#56)\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0 (#57)\n* **deps:** Bump github/codeql-action/upload-sarif (#58)\n* **deps:** Bump github/codeql-action/upload-sarif (#54)\n* test against stable Go 1.27 instead of the release candidate (#53)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#52)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#51)\n* **deps:** Bump github/codeql-action/upload-sarif (#50)\n* **deps:** Bump github.com/stretchr/testify from 1.12.0 to 1.12.1 (#43)\n* **deps:** Bump ossf/scorecard-action from 2.4.3 to 2.4.4 (#44)\n* **deps:** Bump actions/checkout from 7.0.0 to 7.0.1 (#45)\n* **deps:** Bump actions/setup-go from 6.4.0 to 7.0.0 (#46)\n* **deps:** Bump github/codeql-action/upload-sarif (#47)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#48)\n* sync from plugin-template@ff3fd23 -- Dockerfile (#49)"
+        },
+        {
+          "version": "0.4.4",
+          "releaseDate": "2026-08-17T20:46:35Z",
+          "downloadUrl": "https://github.com/SemRels/provider-git/releases/download/v0.4.4/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "c93b1709efc2621a15e71dfff35783ed6c8ce064fb9a2342e5f2324a268ae8e1",
+            "linux_arm64": "5c438a6a79ba7bfa82a796ddb5ad44a4598725592279094a2b4252f28dcb0174",
+            "darwin_amd64": "ba841a262f031d8d0443ca0af87bd3ce5f31015d2b443bf770e0f6dd2cd5e4f3",
+            "darwin_arm64": "7c6c583be00e7986111ff1f1b60063c18a910b4a1d96211d8a0da5dff817abe1",
+            "windows_amd64": "a269251d5415838e21af76f9a1d73a6c4aa6515918617957847b58a8235bfaa1",
+            "windows_arm64": "d983f7f520163429543c78a9aadf996f1ea5095c17afb9cab282c42414890038"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/provider-git/compare/v0.4.3...v0.4.4"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "provider-github",
+      "aliases": [
+        "@semrel/github",
+        "github",
+        "provider-github"
+      ],
+      "description": "GitHub releases provider",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "provider",
+      "repository": "https://github.com/SemRels/provider-github",
+      "tags": [
+        "github",
+        "provider",
+        "releases"
+      ],
+      "versions": [
+        {
+          "version": "0.6.0",
+          "releaseDate": "2026-10-21T18:46:00Z",
+          "downloadUrl": "https://github.com/SemRels/provider-github/releases/download/v0.6.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "257a7b5eff9a9e71fc8095b02d3b8e25ad646337aede92b11d2c7a81956571ed",
+            "linux_arm64": "04703ddc7579adfabc01af286c4fce87ceb1e96c1d09acafa5eeb4ddb03b9066",
+            "darwin_amd64": "b93696987ea281b249e168bcd8d30d9afb6605ea61b8996ce6d63363e42f57c8",
+            "darwin_arm64": "ab6cf2d5bd0850222253178a6ea6fd246cab3d95a626799eda65cb06e7475b88",
+            "windows_amd64": "e11304b7c31a3f638ea5ac7ccdedff92eeb4944fa642e1987562fd7e492d11f4",
+            "windows_arm64": "de3d020a6af12ce61f214ca15e9ce85c60637fca1e28617b8f80d01ed865ae50"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.6.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n* support GitHub Enterprise Server (GHES)\n\n### Bug Fixes\n\n* support legacy semrel release asset names (#45)\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** bump actions/download-artifact from 8.0.1 to 8.0.2 (#67)\n* **deps:** bump actions/upload-artifact from 7.0.1 to 7.0.2 (#66)\n* **deps:** bump github/codeql-action/upload-sarif (#65)\n* comment on PRs included in releases (#62)\n* **deps:** bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** bump github/codeql-action/upload-sarif from 4.38.1 to 4.38.2\n* **deps:** bump docker/setup-buildx-action from 4.3.0 to 4.4.1 (#57)\n* **deps:** bump docker/build-push-action from 7.3.0 to 7.4.0 (#58)\n* **deps:** bump docker/setup-qemu-action from 4.3.0 to 4.4.0 (#59)\n* **deps:** bump github/codeql-action/upload-sarif (#60)\n* **deps:** bump github/codeql-action/upload-sarif (#56)\n* test against stable Go 1.27 instead of the release candidate (#55)\n* **deps:** bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#54)\n* **deps:** bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#53)\n* **deps:** bump github/codeql-action/upload-sarif (#52)\n* **deps:** bump actions/setup-go from 6.4.0 to 7.0.0 (#46)\n* **deps:** bump github/codeql-action/upload-sarif (#47)\n* **deps:** bump actions/checkout from 7.0.0 to 7.0.1 (#48)\n* **deps:** bump ossf/scorecard-action from 2.4.3 to 2.4.4 (#49)\n* **deps:** bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#50)\n* sync from plugin-template@ff3fd23 -- Dockerfile (#51)"
+        },
+        {
+          "version": "0.5.3",
+          "releaseDate": "2026-08-25T07:08:22Z",
+          "downloadUrl": "https://github.com/SemRels/provider-github/releases/download/v0.5.3/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "94f1d93c0a6f23666ae535275642338e2f0f44ec84bf2d8e715ee4cd7f660e27",
+            "linux_arm64": "f5c5675597179dc7a871f9b9db23624b1f40fe2394e1566722dc165faf3ec02c",
+            "darwin_amd64": "8611921ce9bd9e2bd8ac164160197590eefccf05cc75557bcb4f07fafc250415",
+            "darwin_arm64": "9bc47923022232234f0e570c5f8d00587237243e92270c9e60d8da01f185b62b",
+            "windows_amd64": "66f2db1f2b7c15bee3b5b6a4b796cb830c24788a3f79e14076b9c3d80348f7b0",
+            "windows_arm64": "048a088e773925d848a6e18278392bdf77fc0c9306416bbd2bedbdce01076d93"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/provider-github/compare/v0.5.2...v0.5.3"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "provider-gitlab",
+      "aliases": [
+        "@semrel/gitlab",
+        "gitlab",
+        "provider-gitlab"
+      ],
+      "description": "GitLab releases provider",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "provider",
+      "repository": "https://github.com/SemRels/provider-gitlab",
+      "tags": [
+        "gitlab",
+        "provider",
+        "releases"
+      ],
+      "versions": [
+        {
+          "version": "0.6.0",
+          "releaseDate": "2026-10-21T17:47:28Z",
+          "downloadUrl": "https://github.com/SemRels/provider-gitlab/releases/download/v0.6.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "30b4c8842282cd606ae08a40878bab6316219a7f3374d3eb8488d33fb34c3c93",
+            "linux_arm64": "ade7d6473c135bd1226a6e1f9a91331dfd6f9dc09965047ba7ed92e7d8b295d1",
+            "darwin_amd64": "c8c7a8ca9bd73def14dbb6c45964f0d3725d28fe5ba0158286939843a840d7c5",
+            "darwin_arm64": "02db6131064c551d5e26dee00c99acfb2ffbf45e0df7cd3bb7e6cb3a677d475e",
+            "windows_amd64": "2aeef521ac7028aed4fc19b0a8a8e7952fa28055226f6b7862c7f0794e096c80",
+            "windows_arm64": "a7901ac2d9a883fd0ca67af3bb276f8ad0da595ac31188d46b7e3299b586723d"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.6.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n\n### Bug Fixes\n\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump github/codeql-action/upload-sarif (#69)\n* **deps:** Bump ossf/scorecard-action from 2.4.4 to 2.5.0 (#68)\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#67)\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#65)\n* comment on MRs included in releases (#62)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump github/codeql-action/upload-sarif from 4.38.1 to 4.38.2\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0 (#57)\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0 (#58)\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1 (#59)\n* **deps:** Bump github/codeql-action/upload-sarif (#60)\n* **deps:** Bump github/codeql-action/upload-sarif (#56)\n* test against stable Go 1.27 instead of the release candidate (#55)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#54)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#53)\n* **deps:** Bump github/codeql-action/upload-sarif (#52)\n* sync from plugin-template@ff3fd23 -- Dockerfile (#51)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#47)\n* **deps:** Bump golangci/golangci-lint-action from 9.2.1 to 9.3.0 (#48)\n* **deps:** Bump github/codeql-action/upload-sarif (#49)\n* **deps:** Bump ossf/scorecard-action from 2.4.3 to 2.4.4 (#50)"
+        },
+        {
+          "version": "0.5.3",
+          "releaseDate": "2026-08-17T20:47:40Z",
+          "downloadUrl": "https://github.com/SemRels/provider-gitlab/releases/download/v0.5.3/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "2d1f26c1a0e500a795328164663e4d79f13eb92ac75326b5c8b9f37a777ab5d9",
+            "linux_arm64": "8382e4c9de28f27457eae030b403191e403a2c57291a29e6ea9f41503a9edc61",
+            "darwin_amd64": "3dffc9e43a06960023e065dc3addb7ee1f9f7f41317dfd8c8b6dba3e9d092331",
+            "darwin_arm64": "ba353f2ada8bb13716f75e43d783b9811794aa6bfe837841345986743f1a5e01",
+            "windows_amd64": "aac7ef6f7f02167280cc6edbedaace61dfb06a5cafd1bb7641803d573a2f29b2",
+            "windows_arm64": "171ec685c7e0676e76f17d89d195a57ab542e784933762aff9620d4cfe5050ab"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/provider-gitlab/compare/v0.5.2...v0.5.3"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "generator-changelog-html",
+      "aliases": [
+        "@semrel/changelog-html",
+        "changelog-html",
+        "generator-changelog-html"
+      ],
+      "description": "HTML changelog generator",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "generator",
+      "repository": "https://github.com/SemRels/generator-changelog-html",
+      "tags": [
+        "changelog",
+        "html",
+        "generator"
+      ],
+      "versions": [
+        {
+          "version": "0.7.0",
+          "releaseDate": "2026-10-21T17:50:30Z",
+          "downloadUrl": "https://github.com/SemRels/generator-changelog-html/releases/download/v0.7.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "b7e5806338be69be4022e40707d883e42e76c214fe182816b1bb52d4f727e299",
+            "linux_arm64": "e38a1d4212393b2d4d0f7e92019c56db05f28507d66ea1b971dbbf82eebdbff8",
+            "darwin_amd64": "1462cd1f7a791b74da5ba389d8304533b8140d7930f3f558fb5d4ae2e188be4f",
+            "darwin_arm64": "ad39f876376524cd02a180d1f307c6d276b7b0129e779f2474cc4ac9cb39a9b7",
+            "windows_amd64": "bf1e38fce577288e799b4ca58d2c3f8977ba713f940eb4036db963a729c7df2e",
+            "windows_arm64": "1ecf0eba027f0fa6ab74e86aa0271efdd68162ae15418b3d905b09fb988568d5"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.7.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n\n### Bug Fixes\n\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#62)\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#61)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0 (#56)\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0 (#57)\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1 (#58)\n* test against stable Go 1.27 instead of the release candidate (#55)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#54)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#53)\n* sync from plugin-template@ff3fd23 -- Dockerfile (#52)\n* **deps:** Bump github.com/stretchr/testify from 1.12.0 to 1.12.1 (#49)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#50)\n* **deps:** Bump actions/checkout from 7.0.0 to 7.0.1 (#51)"
+        },
+        {
+          "version": "0.6.3",
+          "releaseDate": "2026-08-17T20:43:26Z",
+          "downloadUrl": "https://github.com/SemRels/generator-changelog-html/releases/download/v0.6.3/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "d3b8e186794b28691c76459d005d33ec65fab5178a9ab06437ea5b46ed796a8d",
+            "linux_arm64": "cffacec7797b7f7bd4861a409177af07bc1740cd8c4fa836b0b38f40db0b8ebd",
+            "darwin_amd64": "770eeed79428d05ffe35dede8f04fb84ae21daeb6fae21ba89e0641e790107fd",
+            "darwin_arm64": "158439cebd954ee19bde43277a1f42b4bdd4e27e18929c6236eed42993722334",
+            "windows_amd64": "bfa47a8858a1f3e77ca5015aa40de632b04fdeb9f0a48d4e39270d020714e625",
+            "windows_arm64": "40db1f6ccfbd456c5508a9e76baccc4bc12d0a1d7db8b22df93c342465163a34"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/generator-changelog-html/compare/v0.6.2...v0.6.3"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "generator-changelog-md",
+      "aliases": [
+        "@semrel/changelog-md",
+        "changelog-md",
+        "generator-changelog-md"
+      ],
+      "description": "Markdown changelog generator",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "generator",
+      "repository": "https://github.com/SemRels/generator-changelog-md",
+      "tags": [
+        "changelog",
+        "markdown",
+        "generator"
+      ],
+      "versions": [
+        {
+          "version": "0.8.0",
+          "releaseDate": "2026-10-21T17:50:50Z",
+          "downloadUrl": "https://github.com/SemRels/generator-changelog-md/releases/download/v0.8.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "225f23784b040aae2e0b9591a185ed8a5a66639549cbefba1cfa29ed9953bc95",
+            "linux_arm64": "0d3c142c2e422d64795573d50d7c0c8165a3708cad56d79c86fdbe0e53d05da9",
+            "darwin_amd64": "930753a77e66ae47b821cf8fc19fd387c73df875f0fff4d518fc1effc1d9dfa7",
+            "darwin_arm64": "63ca5d0d68e84ff41177284211a004c7b3440bc166441971f76a57e6b51ce888",
+            "windows_amd64": "a35e5f99ee94322ed9375d3c4aa1113e8ea620446f0e3ce7f0b25fa58cafb730",
+            "windows_arm64": "daa40fa2545240dfc1e0f94722f696b73b568374685cf7f8f8452e742a29b12c"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.8.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n\n### Bug Fixes\n\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* format go sources\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#70)\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#69)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0 (#64)\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1 (#65)\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0 (#66)\n* test against stable Go 1.27 instead of the release candidate (#63)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#62)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#61)\n* sync from plugin-template@ff3fd23 -- Dockerfile (#60)\n* **deps:** Bump github.com/stretchr/testify from 1.11.1 to 1.12.1 (#58)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#59)\n* remove debug output from digest verification step"
+        },
+        {
+          "version": "0.7.7",
+          "releaseDate": "2026-08-17T20:37:36Z",
+          "downloadUrl": "https://github.com/SemRels/generator-changelog-md/releases/download/v0.7.7/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "1eca08ac6289eaaa006f3a3d05e900b796cd1ea025fdf29176300b5ff30b50b2",
+            "linux_arm64": "da0dd6859913bc3e9595abcdc374136204fdc351c0137fa0919995507f6d196b",
+            "darwin_amd64": "b5d4fd604c7dfa733fef4f26baadc373159d482971499e280e4ca098c5ca6e57",
+            "darwin_arm64": "9a36119fc7c3221aba27a50e458651573588dbac6ab3f9a25fe23b984d304c76",
+            "windows_amd64": "c81a4cf51c5bf121635c2d9126d160e7fcf5c35b23f24ab17e10a2d10865615d",
+            "windows_arm64": "93b39af3e39b560a6c0a19c52bcac1363a72ddfabe28cfda34484245f45030bc"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/generator-changelog-md/compare/v0.7.6...v0.7.7"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "condition-github-actions",
+      "aliases": [
+        "@semrel/github-actions",
+        "condition-github-actions",
+        "github-actions"
+      ],
+      "description": "GitHub Actions condition",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "condition",
+      "repository": "https://github.com/SemRels/condition-github-actions",
+      "tags": [
+        "condition",
+        "github-actions",
+        "ci"
+      ],
+      "versions": [
+        {
+          "version": "0.3.0",
+          "releaseDate": "2026-10-21T17:11:09Z",
+          "downloadUrl": "https://github.com/SemRels/condition-github-actions/releases/download/v0.3.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "004d02c6dc726e47d88f9fc1c204cf27008e8ee3cb2057282c63523558f24ace",
+            "linux_arm64": "c460d6fc6a82409e444c30c7697efbfa93b3fc48970ebe56c2bf73e7acf4e95d",
+            "darwin_amd64": "b93ee1a92c1ab748a9fc900b6a556afbbc8a1f9ee86aed1e51cd3c360d17fbb7",
+            "darwin_arm64": "fe1059970f7a23699667b06a04051b9ebda6df058415bf1906fea5df0ee57c2a",
+            "windows_amd64": "10f30e46ea50fdf0b1441c22ce58fcaef8fc9c9c62aea08ee28425779956eb50",
+            "windows_arm64": "98f03cace6708edee70f2d99f6b2e4a90838bc8bce302d7aee7cbc9a491d5a53"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.3.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n* support and validate GitHub Enterprise Server (GHES) URLs\n\n### Bug Fixes\n\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#65)\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#64)\n* **deps:** Bump github/codeql-action/upload-sarif (#63)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump github/codeql-action/upload-sarif from 4.38.0 to 4.38.2\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0\n* **deps:** Bump github/codeql-action/upload-sarif (#55)\n* test against stable Go 1.27 instead of the release candidate (#54)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#53)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#52)\n* **deps:** Bump github/codeql-action/upload-sarif (#51)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#48)\n* **deps:** Bump github/codeql-action/upload-sarif (#49)\n* sync from plugin-template@ff3fd23 -- Dockerfile (#50)\n* **deps:** Bump ossf/scorecard-action from 2.4.3 to 2.4.4 (#44)\n* **deps:** Bump actions/checkout from 7.0.0 to 7.0.1 (#45)\n* **deps:** Bump actions/setup-go from 6.5.0 to 7.0.0 (#46)\n* **deps:** Bump github/codeql-action/upload-sarif (#47)"
+        },
+        {
+          "version": "0.2.6",
+          "releaseDate": "2026-08-17T20:46:57Z",
+          "downloadUrl": "https://github.com/SemRels/condition-github-actions/releases/download/v0.2.6/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "5e55ae96e0c69045584e859697037b30fda70399a69c12910d9ace6f2fbe2ba9",
+            "linux_arm64": "c7c3b4670b1fff67bf549cfb21b6fe6ba2ff9d9b19adee7e3d460d216ad8068d",
+            "darwin_amd64": "7dfc3d61c7abc6bd1c9b0702bef30b652549b33795c55a5db9cad627410ee007",
+            "darwin_arm64": "f95b513cec9805e2131d817aea28dafe56ea7f3b2eac07f6dcc94cbe35124d88",
+            "windows_amd64": "82c2feee1d3663551d6c9050afb81b5ebea8647a5b7d9f0564662e09b6f64994",
+            "windows_arm64": "9d67c32c78cc788c17679e7d0cb5562ec9246e8b8fcc82ea80e8add6c3a0c5ae"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/condition-github-actions/compare/v0.2.5...v0.2.6"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "condition-gitlab-ci",
+      "aliases": [
+        "@semrel/gitlab-ci",
+        "condition-gitlab-ci",
+        "gitlab-ci"
+      ],
+      "description": "GitLab CI condition",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "condition",
+      "repository": "https://github.com/SemRels/condition-gitlab-ci",
+      "tags": [
+        "condition",
+        "gitlab-ci",
+        "ci"
+      ],
+      "versions": [
+        {
+          "version": "0.5.0",
+          "releaseDate": "2026-10-21T17:14:24Z",
+          "downloadUrl": "https://github.com/SemRels/condition-gitlab-ci/releases/download/v0.5.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "780648b7161c9a1b5c3bc65eff88215ee0fca7f4ace8b3a272c8eb983c77181e",
+            "linux_arm64": "999d79a03040eaecdae2b3eb87a0b1c5980701406f15c5afbc12b512f99686c8",
+            "darwin_amd64": "1b315d9a3dcf63ca2f13fb66f43ce9f97ebf817ff9f4a4412a9fe092929d6c9a",
+            "darwin_arm64": "75e90cbbffc043f3745eb79549d328d0a66c2995954bf77f5e0128f044e19c12",
+            "windows_amd64": "b76897050542a90fd95bbec1a9ab7ca5ce745eea24e435aa5b0217e4c0fcbf79",
+            "windows_arm64": "b850a0dc12de76a448fe7c1a7d5afad36f5452593bf843ea094a0d4e35b05ca0"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.5.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n\n### Bug Fixes\n\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#66)\n* **deps:** Bump ossf/scorecard-action from 2.4.4 to 2.5.0 (#65)\n* **deps:** Bump github/codeql-action/upload-sarif (#64)\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#63)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump github/codeql-action/upload-sarif from 4.38.0 to 4.38.2\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0\n* **deps:** Bump github/codeql-action/upload-sarif (#55)\n* test against stable Go 1.27 instead of the release candidate (#54)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#53)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#52)\n* **deps:** Bump github/codeql-action/upload-sarif (#51)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#48)\n* **deps:** Bump github/codeql-action/upload-sarif (#49)\n* sync from plugin-template@ff3fd23 -- CODE_OF_CONDUCT.md CONTRIBUTING.md Dockerfile (#50)\n* **deps:** Bump ossf/scorecard-action from 2.4.3 to 2.4.4 (#44)\n* **deps:** Bump actions/setup-go from 6.5.0 to 7.0.0 (#45)\n* **deps:** Bump actions/checkout from 7.0.0 to 7.0.1 (#46)\n* **deps:** Bump github/codeql-action/upload-sarif (#47)"
+        },
+        {
+          "version": "0.4.6",
+          "releaseDate": "2026-08-17T20:49:24Z",
+          "downloadUrl": "https://github.com/SemRels/condition-gitlab-ci/releases/download/v0.4.6/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "10f03404abea99265b2320998d68a35841f5e453db807c34dd80ed63c42223a4",
+            "linux_arm64": "4cc472f8b1dc46a7dcf9e9181d1bb1c886b244638940383bd0b41948f3e4e298",
+            "darwin_amd64": "b6ed03bfcb1539b15d511936cc30e32eea06886c160171a6de1a50ca73ec2db1",
+            "darwin_arm64": "2a454d62fd00e42705973f3b64f4955d25eb7c5ef47a4d3e41dd2fac9c42219d",
+            "windows_amd64": "0a953c0d258657b7a4b583b6650f4b72a5a4c8aeeffa5f4fd4ca28fc4cc5a8ce",
+            "windows_arm64": "3c2ab52cfb001c296b7e76a0e40a9c674b61141c344384ae9a8ca2f0b3ac8cfd"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/condition-gitlab-ci/compare/v0.4.5...v0.4.6"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "updater-npm",
+      "aliases": [
+        "@semrel/npm",
+        "npm",
+        "updater-npm"
+      ],
+      "description": "npm package updater",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "updater",
+      "repository": "https://github.com/SemRels/updater-npm",
+      "tags": [
+        "npm",
+        "packages",
+        "updater"
+      ],
+      "versions": [
+        {
+          "version": "0.6.0",
+          "releaseDate": "2026-10-21T17:30:28Z",
+          "downloadUrl": "https://github.com/SemRels/updater-npm/releases/download/v0.6.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "2c0368bbb1f9dfe893509650f2a947f38418cb5706a20274b439de36596db6cb",
+            "linux_arm64": "06c7bccdb5511f6ff0c589ed52a1ff5f0bfa5b78922231bcedcec1825bd60248",
+            "darwin_amd64": "67f9b6866b534f766229c116bc7a0f317bba254bd36c24b3aebda190c498c30e",
+            "darwin_arm64": "3795b234d1a8157693d93165424f94876e3560a09da4274bfc33cfc1205ae09c",
+            "windows_amd64": "cd7ff90a5247d655dff5a04a6ef94ec22798c7161fb087ae52f5f7934a28f6db",
+            "windows_arm64": "e2dfb4ae2e3cd1988069a7880d20e7b35cd86aa5cc30c8e0752d16023274924f"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.6.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n\n### Bug Fixes\n\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* point cosign verification at the container workflow\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump github/codeql-action/upload-sarif (#71)\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#70)\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#69)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump github/codeql-action/upload-sarif from 4.38.0 to 4.38.2\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0\n* **deps:** Bump github/codeql-action/upload-sarif (#61)\n* test against stable Go 1.27 instead of the release candidate (#60)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#59)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#58)\n* **deps:** Bump github/codeql-action/upload-sarif (#57)\n* **deps:** Bump actions/setup-go from 6.4.0 to 7.0.0 (#53)\n* **deps:** Bump github/codeql-action/upload-sarif (#54)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#55)\n* sync from plugin-template@ff3fd23 -- CODE_OF_CONDUCT.md CONTRIBUTING.md Dockerfile (#56)\n* **deps:** Bump ossf/scorecard-action from 2.4.3 to 2.4.4 (#49)\n* **deps:** Bump github/codeql-action/upload-sarif (#51)\n* **deps:** Bump actions/checkout from 7.0.0 to 7.0.1 (#52)"
+        },
+        {
+          "version": "0.5.3",
+          "releaseDate": "2026-08-17T20:39:52Z",
+          "downloadUrl": "https://github.com/SemRels/updater-npm/releases/download/v0.5.3/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "d7f552e8b77e6d798ce79f8e2812b14490b3c192886c01a63db12899fc08e3bb",
+            "linux_arm64": "2009e0d8c5d0fc407bb7a94528d8ea0913c2a0e1dc679dc3744c79cfbfab12ec",
+            "darwin_amd64": "79af28cfc492a01ddcbefbf4c60af2392d1e91c312504a5fc52dc96c3775e5b2",
+            "darwin_arm64": "71ec34630498678d1ee377b31d2ca495e87065fedbae2626befd6e5e0cba7dd3",
+            "windows_amd64": "d66aba18101b99f283b39c52cb3625ecf7ce209514f5cd088e5526e6a6d43774",
+            "windows_arm64": "4bf7df453e8a3dee4f2a594989a3d5733f937615ae7d987b56b2176fc46420fa"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "**Full Changelog**: https://github.com/SemRels/updater-npm/compare/v0.5.2...v0.5.3"
+        }
+      ]
+    },
+    {
+      "namespace": "@semrel",
+      "name": "publisher-oci",
+      "aliases": [
+        "@semrel/oci",
+        "oci",
+        "publisher-oci"
+      ],
+      "description": "OCI artifact publisher",
+      "author": "semrel Authors",
+      "license": "Apache-2.0",
+      "category": "publisher",
+      "repository": "https://github.com/SemRels/publisher-oci",
+      "tags": [
+        "publisher",
+        "oci",
+        "registry"
+      ],
+      "versions": [
+        {
+          "version": "0.4.0",
+          "releaseDate": "2026-10-21T17:45:00Z",
+          "downloadUrl": "https://github.com/SemRels/publisher-oci/releases/download/v0.4.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "461c46f9a2604ef3004695eee14c40fab72788ba5f2d4b2e506e5fcb4f19c65c",
+            "linux_arm64": "dfb446dc58db4542cc7e58317a08eb9abd2216424257e03ef4689b9ef6f0bfad",
+            "darwin_amd64": "24f73549afc54f19ae6377c623a68b0173ae9a690834f7caaff8daa36a4a0a4a",
+            "darwin_arm64": "263443c93b76e47554e6c89254d6bda2fc8377174d82d11d79dd9b43f7a6a92a",
+            "windows_amd64": "b344a99bfa777c7727251a4a48caa3a3b557815c9267f6da308d341e30ccc3ad",
+            "windows_arm64": "1a9296455fefae3aba0d9d7e2d99f43f74e0dcd4b327c8537673bf65cf4556fe"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## v0.4.0 (2026-10-21)\n\n### Features\n\n* release a patch version for dependency updates\n* bump go to 1.27.2 and refresh Dockerfile\n* replace Makefile with Taskfile\n\n### Bug Fixes\n\n* remove commit_changelog:false with no replacement plugin - CHANGELOG.md was never updated\n* resolve OCI digests via jq instead of oras tag lookup (Docker rewrites bare tags to :latest)\n\n### Other Changes\n\n* **docker:** update gcr.io/distroless/static-debian13:nonroot digest to d620678\n* **tools:** update github/codeql-action digest to 9b32540\n* add more allowed rules to semrel config\n* document plugin usage with uses, phase and args\n* pin Dockerfile base images to digests\n* pin workflow actions to the digests used by plugin-template\n* add status badges to the readme\n* **mise:** update build tools\n* drop auto-label concurrency and keep container runs from being cancelled\n* drop required linear history, works with rebase pretty well\n* require one approving review on the default branch\n* remove stale nested .reuse directory\n* configure semrel release pipeline and ignore local state\n* rework release and semrel-release workflows\n* update ci, security, scorecard and auto-label workflows\n* update copyright holder and reuse metadata\n* switch from dependabot to renovate and add repository settings\n* add editorconfig, pre-commit, commitlint and mise tooling\n* fill in community and governance documents\n* automatically label pull requests\n* **deps:** Bump actions/download-artifact from 8.0.1 to 8.0.2 (#29)\n* **deps:** Bump actions/upload-artifact from 7.0.1 to 7.0.2 (#28)\n* **deps:** Bump oras-project/setup-oras from 2.0.1 to 2.0.2\n* **deps:** Bump docker/setup-buildx-action from 4.3.0 to 4.4.1 (#23)\n* **deps:** Bump docker/build-push-action from 7.3.0 to 7.4.0 (#24)\n* **deps:** Bump docker/setup-qemu-action from 4.3.0 to 4.4.0 (#25)\n* test against stable Go 1.27 instead of the release candidate\\n\\nGo 1.27.0 has been generally available since August 2026 (now at\\n1.27.1). Replace the temporary 1.27rc1 matrix entry with the stable\\n1.27 line so CI resolves and tests against the latest 1.27.x patch\\nrelease, matching the same treatment already applied in the main\\nsemrel repository CI matrix.\\n\\nNo Go 1.28 pre-release exists yet to add (dev cycle started July\\n2026, RC1 not expected before around January 2027).\\n\\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com> (#22)\n* **deps:** Bump softprops/action-gh-release from 3.0.2 to 3.0.3 (#21)\n* **deps:** Bump docker/setup-qemu-action from 4.2.0 to 4.3.0 (#20)\n* sync from plugin-template (#16)\n* sync from plugin-template@ff3fd23 -- Dockerfile GOVERNANCE.md Makefile SECURITY.md (#19)\n* **deps:** Bump github.com/stretchr/testify from 1.11.1 to 1.12.1 (#17)\n* **deps:** Bump docker/setup-buildx-action from 4.2.0 to 4.3.0 (#18)\n* **schema:** add JSON Schema for editor validation (#6)"
+        },
+        {
+          "version": "0.2.0",
+          "releaseDate": "2026-07-06T09:00:07Z",
+          "downloadUrl": "https://github.com/SemRels/publisher-oci/releases/download/v0.2.0/plugin-linux-amd64",
+          "checksums": {
+            "linux_amd64": "ee2d1eb4e84fe0fd639d7096157d435a980f919c3d10c792ed1705de5381eee0",
+            "linux_arm64": "257a761345a4925ed5c871c488012b287cc8cd331ee796f60aaa86a00a37e960",
+            "darwin_amd64": "bd306b1cb073b9d21b74fc2228044dc91c71a969f707691d5088ac1011794699",
+            "darwin_arm64": "ea283d73e8b126b4ee3cc00c3d2c6a2a475225abb1f5f88a1272323eb1f0544d",
+            "windows_amd64": "cf04ebe60d324b17f460cb8b3910edea00c56d1f47517265d92e122676c19b2f",
+            "windows_arm64": "aaf45d6f7fc11e20d40cb016ba0abc57a07609efaf2dd3d217d9c7eec006b393"
+          },
+          "prerelease": false,
+          "compatibility": {
+            "minSemrelVersion": "0.15.0",
+            "gRPCVersion": "v1"
+          },
+          "changelog": "## What's Changed\n* docs: add dynamic latest-release version badge to README by @mwaldheim in https://github.com/SemRels/publisher-oci/pull/2\n* fix: remove stray backslash in version badge URL by @mwaldheim in https://github.com/SemRels/publisher-oci/pull/3\n* ci: add Go 1.27rc1 to test matrix by @mwaldheim in https://github.com/SemRels/publisher-oci/pull/4\n* build(deps): Bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/SemRels/publisher-oci/pull/1\n* fix(ci): extract semrel release tarball into a dedicated subdir by @mwaldheim in https://github.com/SemRels/publisher-oci/pull/5\n\n## New Contributors\n* @mwaldheim made their first contribution in https://github.com/SemRels/publisher-oci/pull/2\n* @dependabot[bot] made their first contribution in https://github.com/SemRels/publisher-oci/pull/1\n\n**Full Changelog**: https://github.com/SemRels/publisher-oci/compare/v0.1.0...v0.2.0"
+        }
+      ]
+    },
+    {
+      "namespace": "@acme",
+      "name": "hook-pager",
+      "aliases": [
+        "pager"
+      ],
+      "description": "Pager notifications (beta)",
+      "category": "hook",
+      "tags": [
+        "notify"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0-rc.1",
+          "prerelease": true,
+          "releaseDate": "2026-10-01T00:00:00Z"
+        }
+      ]
+    }
+  ]
+}
