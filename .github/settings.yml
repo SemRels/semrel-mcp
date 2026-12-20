@@ -7,6 +7,7 @@ repository:
   name: semrel-mcp
   description: MCP server that makes semrel AI-friendly (registry, CLI, config and CI pipeline generation)
   topics: semrel, mcp, mcp-server, model-context-protocol, semantic-release, ci, go
+  homepage: https://semrel.io
 
   private: false
   has_issues: true
