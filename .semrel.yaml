@@ -57,5 +57,15 @@ plugins:
     args:
       draft: "false"
       prerelease: "false"
+  # Announce the release in the SemRels Discord #releases channel (dogfooding).
+  # Kept last so the announcement runs after the GitHub release exists.
+  - uses: "@semrel/hook-discord"
+    phase: release
+    args:
+      repository: "https://github.com/SemRels/semrel-mcp"
+      first_time_contributors: "true"
+      release_mvp: "true"
+      max_retries: "3"
+      retry_delay: "5s"
 
 ...
