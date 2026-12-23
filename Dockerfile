@@ -32,7 +32,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 # ── release image ──────────────────────────────────────────────────────────────
 # Based on the distroless semrel image so the CLI tools work out of the box
 # (semrel at /semrel, git and CA certificates included, runs as nonroot).
-FROM ghcr.io/semrels/semrel:0.32.0@sha256:a0640b6499bbb7723d58acf0d65b42ba5f7238dd43f2cc226960e86e82c8dffc
+FROM ghcr.io/semrels/semrel:0.32.1@sha256:737b9ad76f131422291f31fd7736c38c58ff72f2ca787bd60625d990ded719fd
 
 ARG VERSION=dev
 
