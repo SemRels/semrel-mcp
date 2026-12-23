@@ -8,11 +8,11 @@
     "source": "github"
   },
   "websiteUrl": "https://semrel.io",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/semrels/semrel-mcp:0.1.0",
+      "identifier": "ghcr.io/semrels/semrel-mcp:0.1.5",
       "transport": {
         "type": "stdio"
       },
